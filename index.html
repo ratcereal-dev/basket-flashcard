@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glory Road - 150 Flashcards</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 25px 15px;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#101827,#243b55);
+  color: white;
+  text-align: center;
+}
+h1 { color: #ff9f43; font-size: 34px; }
+.subtitle { color: #cbd5e1; }
+#card {
+  max-width: 650px;
+  min-height: 280px;
+  margin: 30px auto 20px;
+  padding: 30px;
+  border-radius: 22px;
+  background: #ff9f43;
+  color: #172033;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 26px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 12px 30px #0006;
+  transition: background .2s;
+}
+#card.answer { background: #35c98a; }
+button {
+  background: #ff9f43;
+  color: #172033;
+  border: none;
+  border-radius: 9px;
+  padding: 13px 19px;
+  margin: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.1); }
+#counter { color: #fff; font-size: 17px; }
+#hint { color: #cbd5e1; font-size: 14px; }
+#category {
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+</style>
+</head>
+<body>
+
+<h1>🏀 GLORY ROAD</h1>
+<p class="subtitle">150 Questions and Answers</p>
+<p>Click the card to reveal the answer.</p>
+
+<select id="category" onchange="restart()">
+  <option value="All">All 150 Questions</option>
+  <option value="Easy">Easy</option>
+  <option value="Medium">Medium</option>
+  <option value="Hard">Hard</option>
+</select>
+
+<div id="card" onclick="flip()">Loading...</div>
+<p id="counter"></p>
+<p id="hint">Tap the card or press Flip to see the answer.</p>
+
+<div>
+  <button onclick="previous()">⬅ Previous</button>
+  <button onclick="flip()">Flip Card</button>
+  <button onclick="next()">Next ➡</button>
+</div>
+<div>
+  <button onclick="shuffle()">🔀 Shuffle Questions</button>
+  <button onclick="restart()">↻ Restart</button>
+</div>
+
+<script>
+const questions = [
+["Easy","What sport is Glory Road about?","Basketball."],
+["Easy","What year was the movie Glory Road released?","2006."],
+["Easy","What year is the main story set in?","1965–1966."],
+["Easy","What college does the team play for?","Texas Western College."],
+["Easy","What is the team's nickname?","The Miners."],
+["Easy","Who is the head coach?","Don Haskins."],
+["Easy","Who plays Don Haskins in the movie?","Josh Lucas."],
+["Easy","Who is Texas Western's biggest opponent in the championship?","The University of Kentucky Wildcats."],
+["Easy","Who coaches Kentucky in the movie?","Adolph Rupp."],
+["Easy","Who plays Adolph Rupp?","Jon Voight."],
+["Easy","What is the name of the main basketball tournament?","The NCAA basketball tournament."],
+["Easy","What championship does Texas Western win?","The 1966 NCAA national championship."],
+["Easy","What city is Texas Western College in?","El Paso, Texas."],
+["Easy","What country is the story set in?","The United States."],
+["Easy","What is the main issue the team faces off the court?","Racism and racial discrimination."],
+["Easy","What colour are the Texas Western players' uniforms mainly associated with?","Blue and orange."],
+["Easy","What is the name of the assistant coach?","Moe Iba."],
+["Easy","Who plays Moe Iba?","Evan Jones."],
+["Easy","Who is one of the team's important players known for his speed and ball handling?","Bobby Joe Hill."],
+["Easy","Who plays Bobby Joe Hill?","Derek Luke."],
+["Easy","Who is the player known as Willie 'Scoops' Cager?","Willie Cager."],
+["Easy","Who plays Willie Cager?","Damaine Radcliff."],
+["Easy","Who plays David Lattin?","Schin A.S. Kerr."],
+["Easy","Who plays Harry Flournoy?","Mehcad Brooks."],
+["Easy","Who plays Willie Worsley?","Sam Jones III."],
+["Easy","Who plays Jerry Armstrong?","Austin Nichols."],
+["Easy","Who plays Nevil Shed?","Al Shearer."],
+["Easy","Who plays Orsten Artis?","Alphonso McAuley."],
+["Easy","What is the name of the film's director?","James Gartner."],
+["Easy","Which company released the film?","Walt Disney Pictures."],
+
+["Medium","What job does Don Haskins have before joining Texas Western?","He coaches a high school girls' basketball team."],
+["Medium","Why does Texas Western hire Don Haskins?","To coach and improve its struggling men's basketball team."],
+["Medium","What is Haskins mainly looking for when recruiting players?","Basketball talent and ability."],
+["Medium","Where does Haskins travel to recruit players?","Places including New York and Detroit."],
+["Medium","Why does Haskins recruit African American players?","He believes they have the talent to make his team better."],
+["Medium","How many African American players are recruited in the film's story?","Seven."],
+["Medium","What does Haskins want his team to focus on?","Playing hard, improving and winning through teamwork."],
+["Medium","How does Haskins coach his players?","He is demanding, disciplined and tough."],
+["Medium","What does Moe Iba help Haskins with?","Coaching and developing the team."],
+["Medium","Why are some people unhappy with Haskins' recruiting choices?","They are prejudiced against African American players."],
+["Medium","What does the team's success begin to change?","People's attitudes towards the team and integrated college basketball."],
+["Medium","What is the team's biggest goal during the season?","To win the NCAA championship."],
+["Medium","What is the nickname of Kentucky's team?","The Wildcats."],
+["Medium","Why is Kentucky considered a difficult opponent?","It is a powerful and highly respected basketball programme."],
+["Medium","What does the film show about the relationship between the players?","They gradually learn to trust and work together as teammates."],
+["Medium","Why is teamwork important to Texas Western?","The players need to combine their different strengths to succeed."],
+["Medium","What does Haskins expect from players during training?","Effort, discipline and commitment."],
+["Medium","What does the team experience when travelling to play games?","Racial prejudice and hostile treatment."],
+["Medium","How does racism affect the players?","It creates pressure, unfair treatment and challenges beyond basketball."],
+["Medium","What does Haskins do when his players face discrimination?","He continues to support them and focus on the team's goals."],
+["Medium","What is one major turning point in the team's season?","The team begins winning important games and earns a place in the NCAA tournament."],
+["Medium","Why is reaching the NCAA tournament important?","It gives Texas Western the chance to compete for the national championship."],
+["Medium","What makes the final game historically important?","Texas Western starts five African American players against Kentucky."],
+["Medium","What is unusual about Texas Western's starting lineup in the final?","All five starters are African American."],
+["Medium","What is unusual about Kentucky's team in the final?","The team is all white."],
+["Medium","What does the final game represent beyond basketball?","A challenge to racial barriers in American college sport."],
+["Medium","What does Haskins' decision to start five African American players demonstrate?","His commitment to choosing players for their ability."],
+["Medium","How does the movie show the pressure of being an underdog?","Texas Western must prove itself against more famous and favoured teams."],
+["Medium","What does the team learn from its difficult season?","That commitment and teamwork can help overcome obstacles."],
+["Medium","What is the result of the championship game?","Texas Western defeats Kentucky and wins the national title."],
+
+["Hard","What is the full name of the college known as Texas Western in the film?","Texas Western College, now the University of Texas at El Paso (UTEP)."],
+["Hard","What was the final opponent in the 1966 NCAA championship?","The University of Kentucky Wildcats."],
+["Hard","What was the historical significance of Texas Western's starting five?","It was the first all-African American starting five to win the NCAA men's championship game."],
+["Hard","What year did the real Texas Western team win the NCAA championship?","1966."],
+["Hard","What was the name of the real Texas Western coach?","Don Haskins."],
+["Hard","What was the name of Kentucky's real coach?","Adolph Rupp."],
+["Hard","Why was the 1966 championship more than just a basketball victory?","It challenged racial exclusion in major college basketball."],
+["Hard","What does the film suggest about judging people by their ability?","People should be judged by their talent and character, not their race."],
+["Hard","What is segregation?","The enforced separation of people based on characteristics such as race."],
+["Hard","How does segregation relate to Glory Road?","The film shows the racial barriers that African American players faced in society and sport."],
+["Hard","What was the Civil Rights Movement?","A movement that fought for equal rights and an end to racial discrimination in the United States."],
+["Hard","How does Glory Road connect basketball to the Civil Rights Movement?","The team's success challenges racial prejudice and helps change attitudes about equality."],
+["Hard","Why might some college basketball programmes have been reluctant to recruit Black players in the 1960s?","Because racism and segregation influenced opportunities in sport and education."],
+["Hard","What does the word 'underdog' mean in sport?","A team or player expected to lose because they are considered less likely to win."],
+["Hard","Why are Texas Western described as underdogs?","They are not expected to defeat the powerful Kentucky team."],
+["Hard","What does Haskins' recruiting strategy challenge?","The idea that race should determine who gets an opportunity to play."],
+["Hard","What does the film show about leadership?","Good leaders support their team, set standards and make difficult decisions."],
+["Hard","How does Haskins demonstrate determination?","He keeps working towards success despite criticism and opposition."],
+["Hard","How does Moe Iba contribute to the team's development?","He supports the coaching work and helps the players improve."],
+["Hard","Why is trust important between Haskins and his players?","Trust helps the players accept coaching and work towards a shared goal."],
+["Hard","What is the difference between individual talent and teamwork?","Individual talent belongs to one player, while teamwork combines everyone's abilities."],
+["Hard","How does the film show that basketball can bring people together?","Players from different backgrounds learn to work towards the same goal."],
+["Hard","What does the final game symbolise?","A major challenge to racial barriers and expectations."],
+["Hard","Why is the victory over Kentucky considered an upset?","Kentucky was heavily favoured, but Texas Western won."],
+["Hard","What is meant by a 'starting five'?","The five players who begin a basketball game on the court."],
+["Hard","Why was starting five Black players such a bold move at the time?","It challenged the racial expectations and practices of college basketball."],
+["Hard","What does the movie suggest about courage?","Courage can mean standing by what is right even when others disagree."],
+["Hard","What is prejudice?","An unfair opinion about someone based on assumptions rather than facts."],
+["Hard","Give an example of prejudice shown in Glory Road.","People judge the Texas Western players because of their race rather than their basketball ability."],
+["Hard","What is discrimination?","Treating people unfairly because of characteristics such as race."],
+
+["Easy","What position does a basketball team try to put the ball through?","The hoop or basket."],
+["Easy","How many players from one team are on court at a time in standard basketball?","Five."],
+["Easy","What is a rebound?","Getting the ball after a missed shot."],
+["Easy","What is an assist?","A pass that directly leads to a score."],
+["Easy","What is a steal?","Taking possession of the ball from the other team."],
+["Easy","What is a block?","Stopping or deflecting an opponent's shot."],
+["Easy","What is a layup?","A close-range shot taken near the basket, usually while moving."],
+["Easy","What is a jump shot?","A shot taken while jumping."],
+["Easy","How many points is a free throw worth?","One point."],
+["Easy","How many points is a normal shot inside the three-point line worth?","Two points."],
+["Easy","How many points is a shot from beyond the three-point line worth?","Three points."],
+["Easy","What is dribbling?","Bouncing the ball while moving around the court."],
+["Easy","What is travelling?","Moving illegally with the ball without dribbling."],
+["Easy","What is a foul?","An illegal action involving contact or other rule-breaking."],
+["Easy","What is a turnover?","When a team loses possession of the ball."],
+["Easy","What is a fast break?","A quick attack before the defence can get organised."],
+["Easy","What is a screen?","A legal attempt to block a defender's path to help a teammate."],
+["Easy","What is a point guard usually responsible for?","Organising the offence and helping create scoring chances."],
+["Easy","What is a centre often responsible for?","Playing near the basket, rebounding and defending."],
+["Easy","What is defence?","Trying to stop the opposing team from scoring."],
+
+["Medium","Why is ball handling important for Bobby Joe Hill?","It helps him control the ball, move past defenders and create opportunities."],
+["Medium","How can speed help a basketball player?","It can help them get past defenders and start fast breaks."],
+["Medium","Why is passing important in basketball?","It moves the ball and helps teammates find better scoring opportunities."],
+["Medium","What does a player need to do to make a successful team defence?","Communicate, stay organised and help teammates."],
+["Medium","Why is fitness important during a basketball season?","Players need stamina to keep performing throughout games and training."],
+["Medium","What is the purpose of practising set plays?","To help players understand their roles and work together during games."],
+["Medium","Why might a coach substitute a player?","To rest players, change tactics or respond to the game."],
+["Medium","What does good sportsmanship mean?","Playing fairly and respecting teammates, opponents and officials."],
+["Medium","Why can a team's confidence improve after winning games?","Success can build belief in their abilities and preparation."],
+["Medium","How can a team respond after losing a game?","Learn from mistakes, keep practising and work to improve."],
+
+["Hard","Why is the film's use of basketball an effective way to tell a story about equality?","Sport creates a public competition where talent and teamwork can challenge unfair beliefs."],
+["Hard","How does the team challenge stereotypes?","The players demonstrate their skill and ability despite the assumptions people make about them."],
+["Hard","What is a stereotype?","A generalised belief about a group that ignores individual differences."],
+["Hard","How are stereotypes challenged by the Texas Western players?","Their performances show that racial stereotypes about ability are unfair and false."],
+["Hard","Why is it important that the players are shown as individuals?","It recognises their different personalities, strengths and contributions to the team."],
+["Hard","What does the film suggest about opportunity?","People should have fair chances to succeed regardless of race."],
+["Hard","How can a coach influence a player's future?","A coach can provide guidance, opportunities, discipline and confidence."],
+["Hard","What is the difference between equality and fairness?","Equality means having equal rights and opportunities; fairness means treating people justly."],
+["Hard","Why is the team's victory important to people beyond Texas Western?","It becomes a symbol of progress against racial barriers in college sport."],
+["Hard","What lesson can modern sports teams learn from Glory Road?","Respect, teamwork and judging people by their abilities are important."],
+
+["Easy","What does NCAA stand for?","National Collegiate Athletic Association."],
+["Easy","What country does the NCAA operate in?","The United States."],
+["Easy","What is a championship?","A competition that decides the overall winner."],
+["Easy","What is a tournament?","A competition involving multiple teams or players."],
+["Easy","What is an opponent?","The person or team you compete against."],
+["Easy","What does it mean to recruit a player?","To try to persuade them to join a team."],
+["Easy","What does a coach do?","Trains players, plans tactics and leads the team."],
+["Easy","What is a team captain?","A player who helps lead and represent the team."],
+["Easy","What is a referee's job?","To enforce the rules and manage the game."],
+["Easy","What is a championship final?","The last game that decides the tournament winner."],
+
+["Medium","Why did the Texas Western victory receive national attention?","It was a major sporting upset and a significant moment in racial integration in college basketball."],
+["Medium","What is an integrated sports team?","A team made up of players from different racial backgrounds."],
+["Medium","Why is the 1966 season remembered?","Texas Western won the NCAA championship with an all-Black starting lineup."],
+["Medium","What does the movie show about the pressure on players away from the court?","They face racism and expectations that go beyond normal sporting pressure."],
+["Medium","Why does the movie include scenes of hostility from spectators?","To show the racism and prejudice that surrounded the team."],
+["Medium","How does the film show the impact of racism on families?","It shows that prejudice can affect players and the people close to them."],
+["Medium","What role does the media play in a major sporting event?","It reports the event and can influence how the public understands it."],
+["Medium","Why can a sporting victory become a symbol of social change?","It can challenge old beliefs and inspire people beyond the sport itself."],
+["Medium","What does Haskins value more than public opinion?","Building a strong team and giving talented players the opportunity to compete."],
+["Medium","Why is discipline important to Haskins?","It helps the players stay focused and meet the team's standards."],
+
+["Hard","Was the movie a documentary?","No. It is a drama based on real events, and some details were changed for the film."],
+["Hard","Why might filmmakers change events in a true-story film?","To simplify the story, create dramatic scenes or fit the story into a film."],
+["Hard","Why should viewers compare a historical film with other sources?","To identify which events are accurate and which may have been changed."],
+["Hard","What is one difference between the movie and the historical record?","Some hostile incidents shown in the film were dramatised or did not happen as shown."],
+["Hard","Did Texas Western play Utah in the real 1966 Final Four?","Yes. Texas Western defeated Utah before reaching the championship game."],
+["Hard","Who did Texas Western defeat in the real 1966 championship game?","The University of Kentucky."],
+["Hard","What was the real final score of the 1966 championship game?","Texas Western won 72–65."],
+["Hard","Where was the 1966 championship game played?","Cole Field House at the University of Maryland in College Park."],
+["Hard","What was significant about the players who appeared for Texas Western in the real final?","All seven Texas Western players who played were African American."],
+["Hard","What is one reason Glory Road is not a complete record of every real player's experience?","A feature film focuses on selected characters and events rather than covering every detail."],
+
+["Medium","What does the title Glory Road suggest?","A difficult journey towards achievement, recognition and success."],
+["Medium","Why is the word 'road' a useful metaphor for the team's season?","The team faces challenges and obstacles on its way to the championship."],
+["Medium","What does 'glory' refer to in the title?","The team's achievement and the wider importance of its victory."],
+["Medium","How does the film build tension before the final?","It shows the team's challenges and the importance of the championship game."],
+["Medium","Why is the final game a satisfying ending to the story?","It brings together the team's hard work and the central conflict of the film."],
+["Medium","What does the team prove by winning the championship?","That it can compete with and defeat the country's strongest teams."],
+["Medium","Why is the final lineup remembered?","It made history by starting five African American players in the NCAA championship game."],
+["Medium","How does the movie show personal growth?","Players and coaches learn to trust each other and work towards a shared goal."],
+["Medium","What is one example of perseverance in the film?","The team continues working towards success despite discrimination and setbacks."],
+["Medium","What is one example of leadership in the film?","Haskins recruits talented players and stands by his coaching decisions."],
+
+["Hard","What is the main message of Glory Road?","Talent, teamwork and determination matter more than race or prejudice."],
+["Hard","How does the film connect sport with social justice?","It shows how a basketball team's success can challenge racial discrimination."],
+["Hard","Why should the players receive recognition for the victory as well as the coach?","Their talent, teamwork and performances were essential to winning the championship."],
+["Hard","What is one limitation of telling the story mainly through Haskins?","It can give less attention to the players' own perspectives and contributions."],
+["Hard","Why is it important to recognise the real players' achievements?","They were the athletes who performed and made history on the court."],
+["Hard","How can a film influence people's understanding of history?","It can introduce important events but may also simplify or alter details."],
+["Hard","What should viewers remember when a film says it is based on a true story?","The main events may be real, but some scenes and details may be fictionalised."],
+["Hard","What does the real team's championship show about the power of opportunity?","When talented players receive opportunities, they can achieve at the highest level."],
+["Hard","How does Glory Road encourage people to challenge unfair treatment?","It shows the importance of standing against prejudice and supporting equal opportunities."],
+["Hard","Why is the 1966 Texas Western team still remembered today?","Its championship victory and all-Black starting lineup marked an important moment in college basketball history."]
+];
+
+let deck = [...questions];
+let current = 0;
+let showingAnswer = false;
+
+function updateCard() {
+  if (!deck.length) return;
+  const card = document.getElementById("card");
+  card.textContent = showingAnswer ? deck[current][2] : deck[current][1];
+  card.className = showingAnswer ? "answer" : "";
+  document.getElementById("counter").textContent =
+    "Question " + (current + 1) + " of " + deck.length +
+    "  |  " + deck[current][0];
+  document.getElementById("hint").textContent =
+    showingAnswer ? "Answer — click to see the question again." :
+    "Question — click the card to reveal the answer.";
+}
+
+function flip() {
+  showingAnswer = !showingAnswer;
+  updateCard();
+}
+
+function next() {
+  current = (current + 1) % deck.length;
+  showingAnswer = false;
+  updateCard();
+}
+
+function previous() {
+  current = (current - 1 + deck.length) % deck.length;
+  showingAnswer = false;
+  updateCard();
+}
+
+function restart() {
+  const category = document.getElementById("category").value;
+  deck = questions.filter(q => category === "All" || q[0] === category);
+  current = 0;
+  showingAnswer = false;
+  updateCard();
+}
+
+function shuffle() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  current = 0;
+  showingAnswer = false;
+  updateCard();
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "ArrowRight") next();
+  if (e.key === "ArrowLeft") previous();
+  if (e.key === " " || e.key === "Enter") {
+    if (document.activeElement.tagName !== "BUTTON" &&
+        document.activeElement.tagName !== "SELECT") {
+      e.preventDefault();
+      flip();
+    }
+  }
+});
+
+restart();
+</script>
+</body>
+</html>
